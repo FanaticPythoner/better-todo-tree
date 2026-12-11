@@ -5279,7 +5279,22 @@ function activate( context )
                     }
                     else
                     {
-                        ok = false;
+                        var wrappedText = text;
+                        var wrappedMatches = wrappedText.match( regex );
+                        if( wrappedMatches && wrappedMatches.length )
+                        {
+                            var wrappedOffset = wrappedMatches.index;
+                            if( wrappedMatches[ 0 ][ 0 ] === '\n' )
+                            {
+                                ++wrappedOffset;
+                            }
+                            var wrappedPosition = editor.document.positionAt( wrappedOffset );
+                            newSelections.push( new vscode.Selection( wrappedPosition, wrappedPosition ) );
+                        }
+                        else
+                        {
+                            ok = false;
+                        }
                     }
                 } );
 
@@ -5337,7 +5352,31 @@ function activate( context )
                     }
                     else
                     {
-                        ok = false;
+                        var fullText = text;
+                        var prevRegex = utils.getRegexForEditorSearch( true );
+                        var prevResult;
+                        var prevLastMatch;
+                        var prevLastOffset = -1;
+
+                        while( ( prevResult = prevRegex.exec( fullText ) ) )
+                        {
+                            prevLastMatch = prevResult;
+                            prevLastOffset = prevResult.index;
+                        }
+
+                        if( prevLastOffset !== -1 )
+                        {
+                            if( prevLastMatch[ 0 ][ 0 ] === '\n' )
+                            {
+                                ++prevLastOffset;
+                            }
+                            var prevPosition = editor.document.positionAt( prevLastOffset );
+                            newSelections.push( new vscode.Selection( prevPosition, prevPosition ) );
+                        }
+                        else
+                        {
+                            ok = false;
+                        }
                     }
                 } );
 
